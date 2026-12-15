@@ -1,0 +1,73 @@
+name: CI
+
+on:
+  push:
+    branches: [dev, main]
+  pull_request:
+
+# 같은 브랜치에서 새 푸시가 오면 진행 중인 이전 실행은 취소한다
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # 웹(Spring Boot): Java 테스트 73개
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # application.yaml 은 비밀 정보 때문에 저장소에 올리지 않았다(.gitignore).
+    # 앱 기동 테스트(Project3ApplicationTests)가 필요로 하는 설정만 더미 값으로 준다.
+    # DB 는 연결을 시도하지 않는 주소이고, 예측 서버(FastAPI)와 파일 저장 경로도 실제로 쓰이지 않는다.
+    env:
+      SPRING_DATASOURCE_URL: jdbc:mariadb://localhost:3306/ci
+      SPRING_DATASOURCE_USERNAME: ci
+      SPRING_DATASOURCE_PASSWORD: ci
+      PY_BASE_URL: http://localhost:8000
+      FILE_UPLOAD_DIR: build/ci-uploads
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      # 저장소의 gradlew 는 실행 권한이 꺼진 채로 올라가 있어 리눅스에서는 권한을 준다
+      - name: Make gradlew executable
+        run: chmod +x gradlew
+
+      - name: Build and test
+        run: ./gradlew build --no-daemon
+
+      - name: Upload test report on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: web-test-report
+          path: build/reports/tests/test
+          if-no-files-found: ignore
+
+  # 예측 서버(FastAPI): pytest 28개
+  ai-service:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: ai_service
+    steps:
+      - uses: actions/checkout@v7
+
+      # requirements.txt 는 모델 파일(models/ALL.joblib)을 만든 환경(Python 3.14, scikit-learn 1.9.1)에 맞춰 고정돼 있다
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
+          cache: pip
+          cache-dependency-path: ai_service/requirements.txt
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run tests
+        run: python -m pytest -q
