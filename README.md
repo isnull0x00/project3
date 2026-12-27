@@ -1,7 +1,7 @@
 # 울산 버스 불편 신고 접수 · 처리 시스템
 
 **신고는 쉽게, 처리는 급한 것부터.** 시민은 클릭 몇 번으로 노선별 불편을 신고하고, 관리자는 점수와 이유가 붙은 목록에서 급한 신고부터 처리합니다.
-그린AI캠퍼스 3차 팀 프로젝트(COMMIT, 3인)입니다.
+그린AI캠퍼스 3차 팀 프로젝트(COMMIT, 3인 · 2026.10.19 ~ 11.12)입니다.
 
 [![CI](https://github.com/isnull0x00/project3/actions/workflows/ci.yml/badge.svg?branch=dev)](https://github.com/isnull0x00/project3/actions/workflows/ci.yml)
 
@@ -52,7 +52,7 @@
 |---|---|
 | ![신고 접수](docs/demo-report.gif) | ![관리자](docs/demo-admin.gif) |
 
-## 주요 기능
+## 팀 전체 주요 기능
 
 | | |
 |---|---|
